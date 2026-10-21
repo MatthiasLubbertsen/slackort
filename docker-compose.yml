@@ -6,6 +6,21 @@ services:
     volumes:
       - ./data:/app/data
     restart: unless-stopped
-    ports:
-      - "7777:7777" # dashboard, hestia.matthiaz.dev
-      - "7778:7778" # read-only stats API, api.hestia.matthiaz.dev
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      # dashboard
+      - traefik.http.routers.hestia.rule=Host(`hestia.matthiaz.dev`)
+      - traefik.http.routers.hestia.service=hestia
+      - traefik.http.services.hestia.loadbalancer.server.port=7777
+      # read-only stats API
+      - traefik.http.routers.hestia-api.rule=Host(`api.hestia.matthiaz.dev`)
+      - traefik.http.routers.hestia-api.service=hestia-api
+      - traefik.http.services.hestia-api.loadbalancer.server.port=7778
+
+networks:
+  proxy:
+    name: proxy
+    external: true
